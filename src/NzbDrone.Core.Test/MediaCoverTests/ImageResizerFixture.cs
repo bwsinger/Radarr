@@ -105,9 +105,17 @@ namespace NzbDrone.Core.Test.MediaCoverTests
 
             using (var image = new Image<Rgba32>(40, 20))
             {
-                image.Metadata.ExifProfile = new ExifProfile();
-                image.Metadata.ExifProfile.SetValue(ExifTag.ImageDescription, "Untrusted cover metadata");
+                var profile = new ExifProfile();
+                profile.SetValue(ExifTag.ImageDescription, "Untrusted cover metadata");
+                image.Metadata.ExifProfile = profile;
                 image.Save(source);
+            }
+
+            using (var original = Image.Load(source))
+            {
+                original.Metadata.ExifProfile.Should().NotBeNull();
+                original.Metadata.ExifProfile.TryGetValue(ExifTag.ImageDescription, out var description).Should().BeTrue();
+                description.Value.Should().Be("Untrusted cover metadata");
             }
 
             Subject.Resize(source, destination, 10);

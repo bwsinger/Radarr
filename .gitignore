@@ -177,3 +177,6 @@ node_modules.nosync
 
 # Local dev image artifacts
 .dev-build/
+
+# Local Six Labors build credential
+sixlabors.lic
