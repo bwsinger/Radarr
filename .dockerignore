@@ -3,3 +3,9 @@
 !dev/Dockerfile
 !.dev-build/
 !.dev-build/**
+!package.json
+!yarn.lock
+!tsconfig.json
+!frontend/
+!frontend/**
+frontend/**/node_modules/
