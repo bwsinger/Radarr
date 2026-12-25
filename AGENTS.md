@@ -72,10 +72,10 @@ only covers part of a feature, keep and document only the remaining difference.
 - `dev/build.sh` publishes the complete patched application/runtime and updater,
   then builds `radarr-dev:local`.
   Set `DOTNET_BIN` to use another compatible SDK installation.
-- `docker compose build` only packages the existing publish output; it does not compile
-  source. Always run `dev/build.sh` after source changes before recreating.
-- The image retains the matching official UI and media probe from the pinned
-  LinuxServer image, and replaces its managed/native .NET runtime with the full
+- `docker compose build` compiles the UI and packages the existing .NET publish output.
+  Always run `dev/build.sh` after source changes before recreating.
+- The image builds the matching UI from the frozen Yarn lock, retains the
+  pinned media probe, and replaces the .NET runtime with the full
   self-contained publish. Console and updater must each reference the Mono
   platform project so NuGet resolves a single dependency graph per executable.
   Do not merge a separately published platform tree over the application.

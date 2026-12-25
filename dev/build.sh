@@ -16,7 +16,7 @@ publish_args=(
 # A fresh context avoids reusing stale publish files with identical size and mtime.
 image_id=$(mktemp)
 trap 'rm -f "$image_id"' EXIT
-tar -cf - dev/Dockerfile .dev-build | docker build -f dev/Dockerfile \
+tar --exclude=node_modules -cf - dev/Dockerfile .dev-build package.json yarn.lock tsconfig.json frontend | docker build -f dev/Dockerfile \
   --build-arg DEV_REVISION="$(git rev-parse HEAD)" --iidfile "$image_id" -
 image=$(cat "$image_id")
 # Verify every published file before promoting the local image tag.
