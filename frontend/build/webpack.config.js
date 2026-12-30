@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
+const fs = require('fs');
 const path = require('path');
 const webpack = require('webpack');
 const FileManagerPlugin = require('filemanager-webpack-plugin');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
 const LiveReloadPlugin = require('webpack-livereload-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
@@ -94,12 +94,35 @@ module.exports = (env) => {
         chunkFilename: isProduction ? 'Content/[id]-[chunkhash].css' : 'Content/[id].css'
       }),
 
-      new HtmlWebpackPlugin({
-        template: 'frontend/src/index.ejs',
-        filename: 'index.html',
-        publicPath: '/',
-        inject: false
-      }),
+      (compiler) => {
+        const template = path.join(srcFolder, 'index.html.in');
+
+        compiler.hooks.thisCompilation.tap('IndexHtml', (compilation) => {
+          compilation.fileDependencies.add(template);
+          compilation.hooks.processAssets.tap({
+            name: 'IndexHtml',
+            stage: webpack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_INLINE
+          }, () => {
+            const files = compilation.entrypoints.get('index').getFiles();
+            const scripts = files.filter((file) => file.endsWith('.js'));
+            const styles = files.filter((file) => file.endsWith('.css'));
+            const html = fs.readFileSync(template, 'utf8');
+
+            if (!scripts.length || !styles.length || !html.includes('<!-- entry-assets -->')) {
+              throw new Error('Missing index entry assets or template marker');
+            }
+
+            const tags = [
+              ...scripts.map((file) => `<script type="text/javascript" src="/${file}" data-no-hash></script>`),
+              ...styles.map((file) => `<link href="/${file}" rel="stylesheet">`)
+            ];
+
+            compilation.emitAsset('index.html', new webpack.sources.RawSource(
+              html.replace('<!-- entry-assets -->', () => tags.join('\n    '))
+            ));
+          });
+        });
+      },
 
       new FileManagerPlugin({
         events: {

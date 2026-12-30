@@ -128,7 +128,6 @@
     "file-loader": "6.2.0",
     "filemanager-webpack-plugin": "8.0.0",
     "fork-ts-checker-webpack-plugin": "8.0.0",
-    "html-webpack-plugin": "5.6.6",
     "loader-utils": "^3.2.1",
     "mini-css-extract-plugin": "2.9.1",
     "postcss": "8.5.25",
@@ -154,9 +153,7 @@
   },
   "resolutions": {
     "@types/react": "18.3.28",
-    "**/@typescript-eslint/typescript-estree/minimatch": "11.0.23",
-    "**/renderkid/css-select": "7.0.0",
-    "**/renderkid/htmlparser2": "12.0.0"
+    "**/@typescript-eslint/typescript-estree/minimatch": "11.0.25"
   },
   "volta": {
     "node": "24.14.0",
